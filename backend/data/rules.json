@@ -1,0 +1,299 @@
+{
+  "leave_types": [
+    {
+      "code": "CL",
+      "name": "Casual Leave",
+      "quota": 12,
+      "max_consecutive": 3,
+      "min_notice_days": 1,
+      "notice_in_working_days": true,
+      "apply_within_days": null,
+      "fallback_code": "EL",
+      "sources": [
+        {
+          "field": "quota",
+          "clause_id": "LEAVE-2.1",
+          "quote": "Casual Leave CL 12 days On 1 January (pro-rata for new joiners)"
+        },
+        {
+          "field": "max_consecutive",
+          "clause_id": "LEAVE-4.1",
+          "quote": "Casual leave may not be taken for more than 3 consecutive working days. Any additional days in the same absence must be taken as earned leave or as leave without pay."
+        },
+        {
+          "field": "min_notice_days",
+          "clause_id": "LEAVE-3.1",
+          "quote": "Casual leave must be applied for at least 1 working day in advance."
+        },
+        {
+          "field": "notice_in_working_days",
+          "clause_id": "LEAVE-3.1",
+          "quote": "Casual leave must be applied for at least 1 working day in advance."
+        },
+        {
+          "field": "fallback_code",
+          "clause_id": "LEAVE-4.1",
+          "quote": "Casual leave may not be taken for more than 3 consecutive working days. Any additional days in the same absence must be taken as earned leave or as leave without pay."
+        }
+      ]
+    },
+    {
+      "code": "EL",
+      "name": "Earned Leave",
+      "quota": 18,
+      "max_consecutive": null,
+      "min_notice_days": 7,
+      "notice_in_working_days": false,
+      "apply_within_days": null,
+      "fallback_code": null,
+      "sources": [
+        {
+          "field": "quota",
+          "clause_id": "LEAVE-2.1",
+          "quote": "Earned Leave EL 18 days 1.5 days on the 1st of every month"
+        },
+        {
+          "field": "min_notice_days",
+          "clause_id": "LEAVE-3.1",
+          "quote": "Earned leave must be applied for at least 7 calendar days in advance."
+        },
+        {
+          "field": "notice_in_working_days",
+          "clause_id": "LEAVE-3.1",
+          "quote": "Earned leave must be applied for at least 7 calendar days in advance."
+        }
+      ]
+    },
+    {
+      "code": "SL",
+      "name": "Sick Leave",
+      "quota": 8,
+      "max_consecutive": null,
+      "min_notice_days": 0,
+      "notice_in_working_days": false,
+      "apply_within_days": 2,
+      "fallback_code": null,
+      "sources": [
+        {
+          "field": "quota",
+          "clause_id": "LEAVE-2.1",
+          "quote": "Sick Leave SL 8 days On 1 January (pro-rata for new joiners)"
+        },
+        {
+          "field": "min_notice_days",
+          "clause_id": "LEAVE-3.1",
+          "quote": "Sick leave may be applied for on the same day or within 2 working days after returning to work."
+        },
+        {
+          "field": "apply_within_days",
+          "clause_id": "LEAVE-3.1",
+          "quote": "Sick leave may be applied for on the same day or within 2 working days after returning to work."
+        }
+      ]
+    }
+  ],
+  "expense_limits": [
+    {
+      "category": "local cab / auto",
+      "limit": 2500.0,
+      "per": "trip",
+      "receipt_required_above": 500.0,
+      "max_age_days": 30,
+      "sources": [
+        {
+          "field": "limit",
+          "clause_id": "EXP-3.2",
+          "quote": "Local cab / auto (business trips) Rs. 2,500 per trip"
+        },
+        {
+          "field": "receipt_required_above",
+          "clause_id": "EXP-2.1",
+          "quote": "An original receipt or digital invoice is mandatory for every expense above Rs. 500. Expenses of Rs. 500 or less may be claimed without a receipt, up to Rs. 1,500 per month in total."
+        },
+        {
+          "field": "max_age_days",
+          "clause_id": "EXP-2.2",
+          "quote": "Claims must be submitted within 30 days of the date of expense. Claims submitted later are not reimbursed unless the reporting manager approves an exception in writing."
+        }
+      ]
+    },
+    {
+      "category": "meals",
+      "limit": 1000.0,
+      "per": "day",
+      "receipt_required_above": 500.0,
+      "max_age_days": 30,
+      "sources": [
+        {
+          "field": "limit",
+          "clause_id": "EXP-3.3",
+          "quote": "Meals during business travel Rs. 1,000 per day"
+        },
+        {
+          "field": "receipt_required_above",
+          "clause_id": "EXP-2.1",
+          "quote": "An original receipt or digital invoice is mandatory for every expense above Rs. 500. Expenses of Rs. 500 or less may be claimed without a receipt, up to Rs. 1,500 per month in total."
+        },
+        {
+          "field": "max_age_days",
+          "clause_id": "EXP-2.2",
+          "quote": "Claims must be submitted within 30 days of the date of expense. Claims submitted later are not reimbursed unless the reporting manager approves an exception in writing."
+        }
+      ]
+    },
+    {
+      "category": "hotel tier-1",
+      "limit": 6000.0,
+      "per": "night",
+      "receipt_required_above": 500.0,
+      "max_age_days": 30,
+      "sources": [
+        {
+          "field": "limit",
+          "clause_id": "EXP-3.4",
+          "quote": "Hotel, Tier-1 city (Mumbai, Delhi NCR, Bengaluru, Chennai, Hyderabad, Kolkata, Pune)Rs. 6,000 per night"
+        },
+        {
+          "field": "receipt_required_above",
+          "clause_id": "EXP-2.1",
+          "quote": "An original receipt or digital invoice is mandatory for every expense above Rs. 500. Expenses of Rs. 500 or less may be claimed without a receipt, up to Rs. 1,500 per month in total."
+        },
+        {
+          "field": "max_age_days",
+          "clause_id": "EXP-2.2",
+          "quote": "Claims must be submitted within 30 days of the date of expense. Claims submitted later are not reimbursed unless the reporting manager approves an exception in writing."
+        }
+      ]
+    },
+    {
+      "category": "hotel tier-2",
+      "limit": 4000.0,
+      "per": "night",
+      "receipt_required_above": 500.0,
+      "max_age_days": 30,
+      "sources": [
+        {
+          "field": "limit",
+          "clause_id": "EXP-3.5",
+          "quote": "Hotel, Tier-2 city Rs. 4,000 per night"
+        },
+        {
+          "field": "receipt_required_above",
+          "clause_id": "EXP-2.1",
+          "quote": "An original receipt or digital invoice is mandatory for every expense above Rs. 500. Expenses of Rs. 500 or less may be claimed without a receipt, up to Rs. 1,500 per month in total."
+        },
+        {
+          "field": "max_age_days",
+          "clause_id": "EXP-2.2",
+          "quote": "Claims must be submitted within 30 days of the date of expense. Claims submitted later are not reimbursed unless the reporting manager approves an exception in writing."
+        }
+      ]
+    },
+    {
+      "category": "hotel tier-3 / other",
+      "limit": 2500.0,
+      "per": "night",
+      "receipt_required_above": 500.0,
+      "max_age_days": 30,
+      "sources": [
+        {
+          "field": "limit",
+          "clause_id": "EXP-3.6",
+          "quote": "Hotel, Tier-3 city / other Rs. 2,500 per night"
+        },
+        {
+          "field": "receipt_required_above",
+          "clause_id": "EXP-2.1",
+          "quote": "An original receipt or digital invoice is mandatory for every expense above Rs. 500. Expenses of Rs. 500 or less may be claimed without a receipt, up to Rs. 1,500 per month in total."
+        },
+        {
+          "field": "max_age_days",
+          "clause_id": "EXP-2.2",
+          "quote": "Claims must be submitted within 30 days of the date of expense. Claims submitted later are not reimbursed unless the reporting manager approves an exception in writing."
+        }
+      ]
+    },
+    {
+      "category": "internet / phone",
+      "limit": 500.0,
+      "per": "trip",
+      "receipt_required_above": 500.0,
+      "max_age_days": 30,
+      "sources": [
+        {
+          "field": "limit",
+          "clause_id": "EXP-3.9",
+          "quote": "Internet / phone while travelling Rs. 500 per trip"
+        },
+        {
+          "field": "receipt_required_above",
+          "clause_id": "EXP-2.1",
+          "quote": "An original receipt or digital invoice is mandatory for every expense above Rs. 500. Expenses of Rs. 500 or less may be claimed without a receipt, up to Rs. 1,500 per month in total."
+        },
+        {
+          "field": "max_age_days",
+          "clause_id": "EXP-2.2",
+          "quote": "Claims must be submitted within 30 days of the date of expense. Claims submitted later are not reimbursed unless the reporting manager approves an exception in writing."
+        }
+      ]
+    }
+  ],
+  "general_rules": [
+    {
+      "key": "working_days",
+      "clause_id": "LEAVE-4.3",
+      "quote": "Weekends (Saturday and Sunday) and Company holidays that fall within a period of leave are not counted as leave days. Only working days are deducted from the balance."
+    },
+    {
+      "key": "overlap",
+      "clause_id": "LEAVE-8.1",
+      "quote": "Days of a pending request are held and cannot be used for another request until the request is approved, rejected or cancelled."
+    }
+  ],
+  "manager_checks": [
+    {
+      "applies_to": "leave",
+      "codes": [
+        "EL"
+      ],
+      "clause_id": "LEAVE-2.2",
+      "quote": "Earned leave starts accruing from the date of joining but can be used only after completing 3 months of service."
+    },
+    {
+      "applies_to": "leave",
+      "codes": [
+        "CL",
+        "EL",
+        "SL"
+      ],
+      "clause_id": "LEAVE-4.2",
+      "quote": "Casual leave and earned leave may be combined in a single absence, subject to LEAVE-4.1. Sick leave may be combined with earned leave but not with casual leave."
+    },
+    {
+      "applies_to": "leave",
+      "codes": [
+        "SL"
+      ],
+      "clause_id": "LEAVE-5.1",
+      "quote": "Sick leave of more than 2 consecutive working days requires a medical certificate from a registered medical practitioner, submitted within 3 working days of returning to work."
+    },
+    {
+      "applies_to": "claim",
+      "codes": [],
+      "clause_id": "EXP-1.1",
+      "quote": "Personal expenses are not reimbursed."
+    },
+    {
+      "applies_to": "claim",
+      "codes": [],
+      "clause_id": "EXP-2.1",
+      "quote": "Expenses of Rs. 500 or less may be claimed without a receipt, up to Rs. 1,500 per month in total."
+    },
+    {
+      "applies_to": "claim",
+      "codes": [],
+      "clause_id": "EXP-4.1",
+      "quote": "The following are never reimbursed: alcohol, traffic fines and penalties, personal entertainment, laundry for trips shorter than 4 nights, upgrades beyond the entitled class, and expenses for family members or guests not approved in advance."
+    }
+  ]
+}

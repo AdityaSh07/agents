@@ -1,0 +1,37 @@
+flowchart TB
+  subgraph load["1 · Loading the handbook (once)"]
+    direction LR
+    PDF(["Policy PDF"]):::io --> SPLIT["Split into clauses<br/><small>LEAVE-4.1, EXP-3.2 ...</small>"]
+    SPLIT --> PC[("Pinecone<br/><small>embeds and stores clauses</small>")]:::store
+    SPLIT --> PG[("PostgreSQL<br/><small>clause text and limits</small>")]:::store
+  end
+
+  subgraph ask["2 · Answering a question (time limit: 15 seconds)"]
+    direction TB
+    Q(["Employee's question"]):::io --> MQ["Reword it<br/><small>3 versions of the question</small>"]
+    MQ --> SR["Search Pinecone and rerank<br/><small>up to 6 clauses</small>"]
+    SR --> GR{"Do the clauses<br/>cover it?"}:::check
+    GR -- "partly" --> TS["Search for<br/>what is missing"]
+    TS --> GR
+    GR -- "yes" --> GEN["Write the answer<br/><small>from these clauses only</small>"]
+    GEN --> SUP{"Is every statement<br/>in the clauses?"}:::check
+    SUP -- "no" --> REV["Fix the answer<br/><small>2 tries</small>"]
+    REV --> SUP
+    SUP -- "yes" --> USE{"Does it answer<br/>the question?"}:::check
+    USE -- "yes" --> OK(["Answer with clause IDs"]):::good
+    GR -- "no" --> RW["Try a new search query<br/><small>2 tries</small>"]
+    SUP -- "still no" --> RW
+    USE -- "no" --> RW
+    RW -- "search again" --> MQ
+    RW -- "no tries left" --> NO(["Not confirmed:<br/>ask HR"]):::io
+  end
+
+  load -.-> ask
+
+  classDef default fill:#141414,stroke:#3a3a3a,color:#f4f4f4
+  classDef io fill:#0c0c0c,stroke:#929292,color:#f4f4f4
+  classDef store fill:#1a1a1a,stroke:#ccff00,color:#f4f4f4
+  classDef check fill:#1c2205,stroke:#ccff00,color:#f4f4f4
+  classDef good fill:#ccff00,stroke:#ccff00,color:#000000
+  style load fill:#0a0a0a,stroke:#303030,color:#ccff00
+  style ask fill:#0a0a0a,stroke:#303030,color:#ccff00

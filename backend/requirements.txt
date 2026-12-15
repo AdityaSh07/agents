@@ -1,0 +1,38 @@
+# PolicyPilot backend. Python 3.11+
+# Install from the project root:  pip install -r backend/requirements.txt
+
+# --- API ---
+fastapi==0.168.0
+uvicorn[standard]==0.56.0
+python-multipart==0.0.34          # receipt uploads
+pydantic-settings==2.16.4         # reads .env
+slowapi==0.1.10                   # rate limits
+
+# --- Auth ---
+python-jose[cryptography]==3.5.0  # JWT signing and verification
+argon2-cffi==25.1.0               # password hashing (Argon2id)
+
+# --- Database ---
+sqlalchemy==2.1.10
+psycopg[binary,pool]==3.3.10      # driver for SQLAlchemy and the LangGraph checkpointer
+tzdata                            # Windows has no system timezone database
+
+# --- Agent ---
+langgraph==1.3.3
+langgraph-checkpoint-postgres==3.3.0
+langchain-core
+langchain-openai==1.8.10          # NVIDIA NIM, which speaks the OpenAI API
+langchain-groq==1.2.1             # fallback LLM provider
+langsmith==0.16.12                # tracing
+
+# --- MCP ---
+mcp>=1.30.0,<2                    # 2.x removed FastMCP (renamed to MCPServer)
+
+# --- RAG ---
+langchain-community==0.4.2        # PyPDFLoader
+pypdf==7.3.1                      # PDF reader behind PyPDFLoader
+langchain-text-splitters==1.2.0   # RecursiveCharacterTextSplitter
+pinecone==11.0.0                  # search with hosted embedding and rerank
+
+# --- HTTP ---
+httpx==0.29.0                     # Resend API calls from the outbox worker
