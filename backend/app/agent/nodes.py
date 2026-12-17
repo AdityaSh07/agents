@@ -23,6 +23,7 @@ from app.agent.state import (
 from app.config import NotConfigured, get_settings
 from app.db.session import SessionLocal
 from app.llm import ask_structured, stream_text
+from app.notifications.outbox import work
 from app.rag.policy_rag import answer_policy_question
 from app.tools.approvals import issue_approval
 from app.tools.common import ToolResult
@@ -392,6 +393,7 @@ async def execute_writes(state: AgentState, runtime: Runtime[AgentContext]) -> d
             proposal["action"], proposal["payload"], runtime.context,
             state["approvals"][proposal["step_id"]],
         )
+        work.set()  # the manager has a notification waiting
         ok = result.status == "ok"
         outcomes.append({"step_id": proposal["step_id"], "action": proposal["action"], "ok": ok,
                          "data": result.data, "message": result.message})

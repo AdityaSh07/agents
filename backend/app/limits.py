@@ -9,7 +9,7 @@ LOGIN = "10/minute"
 SIGN_UP = "5/hour"
 CHAT = "10/minute;100/day"  # every message uses the AI services
 PLAN_DECISION = "20/minute"
-UPLOAD = "10/minute;50/day"
+UPLOAD = "5/day"  # receipt photos are kept in the database, which is small
 MANAGER_DECISION = "20/minute"
 
 # Counted by action. The default counts by address, so every request id would get its own limit.

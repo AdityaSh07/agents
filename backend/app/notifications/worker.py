@@ -17,6 +17,7 @@ from app.clock import utcnow
 from app.config import get_settings
 from app.db.models import Employee, Notification, Outbox, OutboxStatus
 from app.db.session import SessionLocal
+from app.notifications.outbox import work
 from app.notifications.templates import EMAIL_FOOTER, render
 
 log = logging.getLogger(__name__)
@@ -134,13 +135,26 @@ async def send_next(client: httpx.AsyncClient) -> bool:
     return found
 
 
+def _more_to_come() -> bool:
+    """Whether something is waiting for its next try."""
+    with SessionLocal() as db:
+        waiting = select(Outbox.id).where(Outbox.status == OutboxStatus.PENDING).limit(1)
+        return db.scalar(waiting) is not None
+
+
 async def run_worker() -> None:
-    """Keep sending until cancelled."""
+    """Keep sending until cancelled. Asks the database only while there may be something to send."""
+    work.set()  # something may be left from before a restart
     async with httpx.AsyncClient(timeout=SEND_TIMEOUT) as client:
         while True:
-            try:
-                while await send_next(client):
-                    pass
-            except Exception:
-                log.exception("The notification worker failed and will try again")
+            if work.is_set():
+                work.clear()  # before sending, so anything added meanwhile is not missed
+                try:
+                    while await send_next(client):
+                        pass
+                    if await asyncio.to_thread(_more_to_come):
+                        work.set()
+                except Exception:
+                    log.exception("The notification worker failed and will try again")
+                    work.set()
             await asyncio.sleep(POLL_SECONDS)

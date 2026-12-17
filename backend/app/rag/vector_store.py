@@ -3,9 +3,16 @@
 Uses an index with integrated embedding: we send plain text, and Pinecone embeds, searches
 and reranks it in one call. Failures are raised, never returned as "nothing found".
 """
+import sys
 from functools import lru_cache
 
+import meteorjson
 from langchain_core.documents import Document
+
+# orjson, which Pinecone uses, has serious security holes and no fixed version (December 2026).
+# meteorjson is a repaired copy of it. This line must stay above the Pinecone imports.
+sys.modules["orjson"] = meteorjson
+
 from pinecone import Pinecone
 from pinecone.index import Index
 

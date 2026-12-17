@@ -43,7 +43,9 @@ def open_checkpointer() -> Iterator[ThreadedPostgresSaver]:
     """Open once when the app starts. Creates its own tables on first use."""
     url = get_settings().database_url.replace("postgresql+psycopg://", "postgresql://", 1)
     options = {"autocommit": True, "prepare_threshold": 0, "row_factory": dict_row}
-    with ConnectionPool(url, min_size=1, max_size=5, kwargs=options) as pool:
+    # Checked before use, because a database that went to sleep has closed its connections
+    check = ConnectionPool.check_connection
+    with ConnectionPool(url, min_size=1, max_size=5, kwargs=options, check=check) as pool:
         saver = ThreadedPostgresSaver(pool)
         saver.setup()
         yield saver

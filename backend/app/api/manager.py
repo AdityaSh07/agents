@@ -14,7 +14,7 @@ from app.db.models import (
     Claim, Employee, LeaveLedger, LeaveRequest, PolicyClause, RequestStatus, Role, Upload,
 )
 from app.limits import MANAGER_DECISION, limiter
-from app.notifications.outbox import enqueue
+from app.notifications.outbox import enqueue, work
 from app.tools import leave
 from app.tools.common import audit, lock_employee
 
@@ -164,6 +164,7 @@ def _decide(
     audit(db, manager.id, f"{kind}_{outcome}", "leave_request" if kind == "leave" else "claim",
           request.id, {"note": note})
     db.commit()
+    work.set()
     return {"kind": kind, "id": request.id, "status": new_status.value}
 
 
