@@ -7,7 +7,7 @@ type Auth = {
   user: User | null | undefined; // undefined while we find out
   error?: string;
   login: (email: string, password: string) => Promise<void>;
-  register: (name: string, email: string, password: string) => Promise<void>;
+  register: (name: string, email: string, password: string, role: Role) => Promise<void>;
   logout: () => Promise<void>;
 };
 
@@ -37,8 +37,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user,
     error,
     login: async (email, password) => setUser(await post<User>("/api/auth/login", { email, password })),
-    register: async (name, email, password) =>
-      setUser(await post<User>("/api/auth/register", { name, email, password })),
+    register: async (name, email, password, role) =>
+      setUser(await post<User>("/api/auth/register", { name, email, password, role })),
     logout: async () => {
       await post("/api/auth/logout");
       setUser(null);

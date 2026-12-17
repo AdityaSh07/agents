@@ -565,6 +565,7 @@ button.chip:hover {
   text-align: left;
   transition: border-color 0.15s, background 0.15s;
 }
+.demo button[aria-pressed="true"],
 .demo button:hover:not(:disabled) {
   border-color: var(--lime);
   background: var(--lime-soft);

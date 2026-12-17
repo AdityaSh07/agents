@@ -203,12 +203,30 @@ def resolve(text: str, when: Direction, today: date) -> DateRange | None:
 
 
 _PAST = re.compile(r"\b(?:was|were|had|ago|last|yesterday|paid|spent|claim|expense)\b", re.IGNORECASE)
+_CLAIM = re.compile(r"\b(?:claims?|expenses?|receipts?|paid|spent)\b", re.IGNORECASE)
+_LEAVE = re.compile(r"\b(?:leaves?|holidays?|vacation|off)\b", re.IGNORECASE)
+_TOPIC = re.compile(f"{_CLAIM.pattern}|{_LEAVE.pattern}", re.IGNORECASE)
+_NEW_PART = re.compile(r"\b(?:and|also|then)\b|[,;]|\.\s", re.IGNORECASE)
 _LONGEST_PHRASE = 9  # words, as in "from 21 December 2026 to 23 December 2026"
+
+
+def _by_topic(before: str, after: str) -> Direction:
+    """Which way a date looks when the message is about both a claim and leave.
+
+    In "claim this receipt and apply for leave on 28 Dec", the date belongs to the leave. The
+    topic in the same part of the message decides, or else the closest one.
+    """
+    same_before, same_after = _NEW_PART.split(before)[-1], _NEW_PART.split(after)[0]
+    for text, closest in ((same_before, -1), (same_after, 0), (before, -1), (after, 0)):
+        if topics := _TOPIC.findall(text):
+            return "future" if _LEAVE.fullmatch(topics[closest]) else "past"
+    return "past"
 
 
 def find_dates(text: str, today: date) -> dict[str, DateRange]:
     """Every date phrase in a sentence, to catch any that the LLM left out of its list."""
     when: Direction = "past" if _PAST.search(text) else "future"
+    both = _CLAIM.search(text) and _LEAVE.search(text)
     words = text.split()
     found: dict[str, DateRange] = {}
     start = 0
@@ -218,6 +236,8 @@ def find_dates(text: str, today: date) -> dict[str, DateRange]:
             # Alone, a short word is more likely "may", "sat" or "march" than a date
             if " " not in phrase and (len(phrase) < 5 or phrase == "march"):
                 continue
+            if both:
+                when = _by_topic(" ".join(words[:start]), " ".join(words[end:]))
             if dates := resolve(phrase, when, today):
                 found[phrase] = dates
                 start = end - 1

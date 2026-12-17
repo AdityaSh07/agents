@@ -4,7 +4,7 @@ from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import ColumnElement, and_, select
 from sqlalchemy.orm import Session
 
 from app.api.uploads import image_response
@@ -29,12 +29,17 @@ class DecisionNote(BaseModel):
     note: str = Field(default="", max_length=500)  # shown to the employee
 
 
+def _in_team_of(manager: Employee) -> ColumnElement[bool]:
+    """Every manager of a team can decide, but never on their own requests."""
+    return and_(Employee.team_id == manager.team_id, Employee.id != manager.id)
+
+
 # --- What is waiting ---
 
-def _pending(db: Session, model: type, manager_id: int) -> list[Any]:
+def _pending(db: Session, model: type, manager: Employee) -> list[Any]:
     return list(db.scalars(
         select(model).join(Employee, Employee.id == model.employee_id)
-        .where(Employee.manager_id == manager_id, model.status == RequestStatus.PENDING)
+        .where(_in_team_of(manager), model.status == RequestStatus.PENDING)
     ))
 
 
@@ -63,7 +68,7 @@ def _claim_details(claim: Claim) -> dict[str, Any]:
 @router.get("/inbox")
 def inbox(db: DbSession, manager: Manager) -> list[dict]:
     """Requests from the manager's own team that need a decision, oldest first."""
-    found = [(kind, r) for kind, model in MODELS.items() for r in _pending(db, model, manager.id)]
+    found = [(kind, r) for kind, model in MODELS.items() for r in _pending(db, model, manager)]
     clause_ids = {c["clause_id"] for _, r in found for c in r.checks}
     clauses = {
         c.clause_id: {"title": c.title, "text": c.text}
@@ -87,7 +92,7 @@ def receipt(claim_id: int, db: DbSession, manager: Manager) -> Response:
     found = db.scalar(
         select(Upload).join(Claim, Claim.upload_id == Upload.id)
         .join(Employee, Employee.id == Claim.employee_id)
-        .where(Claim.id == claim_id, Employee.manager_id == manager.id)
+        .where(Claim.id == claim_id, _in_team_of(manager))
     )
     if found is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Receipt not found")
@@ -137,7 +142,7 @@ def _decide(
     model = MODELS[kind]
     employee_id = db.scalar(
         select(model.employee_id).join(Employee, Employee.id == model.employee_id)
-        .where(model.id == request_id, Employee.manager_id == manager.id)
+        .where(model.id == request_id, _in_team_of(manager))
     )
     if employee_id is None:  # the same answer for another team's request
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Request not found")

@@ -47,7 +47,7 @@ export function AboutPage() {
           </li>
           <li>
             If you sign up, your chats are your own, but other visitors can still see your name, requests and receipts.
-            Anyone can log in as the demo manager or HR.
+            Anyone can be a manager or HR here.
           </li>
           <li>Sign up with a made-up name and address, such as asha@demo, and a password you use nowhere else.</li>
           <li>Don't enter real personal, health, work or payment details, and don't attach real receipts.</li>

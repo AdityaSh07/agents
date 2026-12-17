@@ -11,6 +11,11 @@ import type { Role } from "../types";
 type Demo = { password: string; accounts: { name: string; email: string; role: Role }[] };
 
 const ROLES: Record<Role, string> = { employee: "Employee", manager: "Manager", hr: "HR" };
+const CAN: Record<Role, string> = {
+  employee: "Ask for leave and claim expenses.",
+  manager: "Approve or reject the team's requests. Another manager decides on yours.",
+  hr: "See who is away.",
+};
 
 export function AuthPage({ mode }: { mode: "login" | "register" }) {
   const { user, error, login, register } = useAuth();
@@ -18,6 +23,7 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [role, setRole] = useState<Role>("employee");
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string>();
@@ -38,7 +44,7 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    void attempt(() => (isLogin ? login(email, password) : register(name, email, password)));
+    void attempt(() => (isLogin ? login(email, password) : register(name, email, password, role)));
   }
 
   return (
@@ -80,6 +86,19 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
             )}
 
             <form onSubmit={submit}>
+              {!isLogin && demo && (
+                <section className="demo">
+                  <h2>Which role do you want to test?</h2>
+                  <div>
+                    {(Object.keys(ROLES) as Role[]).map((r) => (
+                      <button key={r} type="button" aria-pressed={r === role} onClick={() => setRole(r)}>
+                        <b>{ROLES[r]}</b>
+                      </button>
+                    ))}
+                  </div>
+                  <p>{CAN[role]}</p>
+                </section>
+              )}
               {!isLogin && (
                 <label>
                   Full name

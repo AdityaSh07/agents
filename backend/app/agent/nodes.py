@@ -386,7 +386,9 @@ async def execute_writes(state: AgentState, runtime: Runtime[AgentContext]) -> d
     """Submit what was approved, one at a time because later items depend on earlier ones."""
     lines, outcomes, used = [], [], set()
     for proposal in state["proposals"]:
-        if not proposal["ok"]:
+        if not proposal["ok"]:  # said here too, so nobody thinks the whole plan was sent
+            why = " ".join(v["message"] for v in proposal["violations"])
+            lines.append(f"- {proposal['title']}. Not submitted: {why}")
             continue
         result = await _run_tool(
             proposal["action"], proposal["payload"], runtime.context,

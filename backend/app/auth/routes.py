@@ -21,7 +21,6 @@ class LoginRequest(BaseModel):
 
 
 class RegisterRequest(BaseModel):
-    """There is no role here on purpose: everyone who signs up is an employee."""
     name: Annotated[str, StringConstraints(
         strip_whitespace=True, min_length=1, max_length=100, pattern=r"^[^\x00-\x1f]*$"
     )]
@@ -29,6 +28,7 @@ class RegisterRequest(BaseModel):
         strip_whitespace=True, to_lower=True, max_length=255, pattern=r"^[^@\s\x00]+@[^@\s\x00]+$"
     )]
     password: str = Field(min_length=8, max_length=128)
+    role: Role = Role.EMPLOYEE  # only a demo lets people choose another one
 
 
 class UserOut(BaseModel):
@@ -57,7 +57,9 @@ def _log_in(response: Response, employee: Employee) -> Employee:
 def register(
     request: Request, body: RegisterRequest, response: Response, db: DbSession
 ) -> Employee:
-    """Create an employee who reports to the first manager, with this year's leave."""
+    """Create an account that reports to the first manager, with this year's leave."""
+    if body.role != Role.EMPLOYEE and not get_settings().demo_mode:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "New accounts can only be employees.")
     manager = db.scalar(
         select(Employee).where(Employee.role == Role.MANAGER).order_by(Employee.id).limit(1)
     )
@@ -67,7 +69,7 @@ def register(
         )
     employee = Employee(
         name=body.name, email=body.email, password_hash=hash_password(body.password),
-        role=Role.EMPLOYEE, manager_id=manager.id, team_id=manager.team_id,
+        role=body.role, manager_id=manager.id, team_id=manager.team_id,
     )
     db.add(employee)
     try:
