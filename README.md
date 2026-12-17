@@ -14,7 +14,7 @@ Ask in plain words. Get a plan that follows the handbook. Nothing is sent until 
 ![React](https://img.shields.io/badge/React-19-ccff00?style=flat-square&labelColor=141414)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-database-ccff00?style=flat-square&labelColor=141414)
 
-[What it does](#what-it-does) · [RAG architecture](#rag-architecture) · [Results](#how-good-are-the-answers) · [Run it](#run-it)
+[What it does](#what-it-does) · [RAG architecture](#rag-architecture) · [Agent graph](#how-a-message-is-handled) · [Results](#how-good-are-the-answers) · [Run it](#run-it)
 
 </div>
 
@@ -82,12 +82,20 @@ This is a small test on one short handbook. The questions were written and judge
 
 ## How a message is handled
 
+The agent is a [LangGraph](https://www.langchain.com/langgraph) graph: a set of small steps, with fixed paths between them. The small text in each box is the step's name in the code.
+
+<div align="center">
+<img src="docs/images/agent-graph.png" width="720" alt="Agent graph: a message is checked for attacks, then sorted into small talk, a policy question or something to do. For leave and claims, the agent plans, looks things up, checks the rules and waits for a decision. Approving sends the request to the manager, and changing the plan checks it again.">
+</div>
+
 1. **Guard.** A quick check stops obvious attacks before any AI call.
 2. **Understand.** The AI sorts the message: small talk, a policy question, or something to do.
 3. **Look up.** A policy question goes through the RAG steps above. For leave and expenses, the AI plans which tools to use.
 4. **Check.** The rule engine compares the plan with the handbook's limits.
 5. **Approve.** The agent stops and waits for you. You can approve, change or drop the plan.
 6. **Send.** The request goes to the manager, and a notification is sent.
+
+The graph is defined in [graph.py](backend/app/agent/graph.py), and the source of the diagram is [agent-graph.mmd](docs/images/agent-graph.mmd).
 
 **Built to be safe:** who you are comes from your login, never from the AI. An approval works once, only for the exact plan you saw. The AI has no tool to approve anything or to send emails.
 

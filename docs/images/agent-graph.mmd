@@ -1,0 +1,36 @@
+flowchart TB
+  subgraph turn[" "]
+    direction TB
+    MSG(["Your message"]):::io --> GUARD{{"Obvious attack?<br/><small>regex_guard</small>"}}:::check
+    GUARD -- "no" --> UND{{"What is it about?<br/><small>understand</small>"}}:::check
+    GUARD -- "yes" --> REF["Refuse<br/><small>refuse</small>"]
+    UND -- "unsafe" --> REF
+    UND -- "small talk" --> DIR["Reply directly<br/><small>generate_direct</small>"]
+    UND -- "policy question" --> RAG["Answer from the handbook<br/><small>policy_rag</small>"]:::store
+    UND -- "something to do" --> PLAN["Plan the steps<br/><small>planner</small>"]
+
+    PLAN -- "clear" --> EXE["Look things up with tools<br/><small>executor</small>"]
+    PLAN -- "unclear" --> ASK(["Ask you for details"]):::io
+    EXE -- "only a question" --> RESP["Write the answer<br/><small>respond</small>"]
+    EXE -- "leave or a claim" --> RULE["Check the limits with code<br/><small>rule_engine</small>"]
+    RULE --> MGR["Pick rules for the manager<br/><small>manager_checks</small>"]
+    MGR --> CARD{{"Can it be sent?<br/><small>plan_card</small>"}}:::check
+    CARD -- "no" --> WHY(["Say why not"]):::io
+    CARD -- "yes" --> APP{{"Wait for your decision<br/><small>approval</small>"}}:::wait
+    APP -- "don't send" --> REJ["Send nothing<br/><small>reject</small>"]
+    APP -- "approve" --> ISS["Make one-time approvals<br/><small>issue_approvals</small>"]
+    APP -- "change" --> EDIT["Change the plan<br/><small>apply_edits</small>"]
+    EDIT -- "check again" --> EXE
+    EDIT -- "nothing left" --> NONE(["Say nothing is left"]):::io
+    ISS --> WRITE["Send to the manager<br/><small>execute_writes</small>"]
+  end
+
+  turn -- "every path ends here" --> SAVE(["Save the chat<br/><small>update_history</small>"]):::good
+
+  classDef default fill:#141414,stroke:#3a3a3a,color:#f4f4f4
+  classDef io fill:#0c0c0c,stroke:#929292,color:#f4f4f4
+  classDef store fill:#1a1a1a,stroke:#ccff00,color:#f4f4f4
+  classDef check fill:#1c2205,stroke:#ccff00,color:#f4f4f4
+  classDef wait fill:#1c2205,stroke:#ccff00,stroke-width:3px,color:#f4f4f4
+  classDef good fill:#ccff00,stroke:#ccff00,color:#000000
+  style turn fill:#0a0a0a,stroke:#303030,color:#ccff00
