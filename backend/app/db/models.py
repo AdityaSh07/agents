@@ -34,13 +34,6 @@ class RequestStatus(enum.StrEnum):
     CANCELLED = "CANCELLED"
 
 
-class OutboxStatus(enum.StrEnum):
-    PENDING = "PENDING"
-    SENT = "SENT"
-    SKIPPED = "SKIPPED"  # no email key configured; in-app notification only
-    FAILED = "FAILED"
-
-
 def enum_column(cls: type[enum.StrEnum], name: str) -> Enum:
     """Stored as text with a CHECK constraint, which is easier to migrate than a PG enum."""
     return Enum(
@@ -264,25 +257,6 @@ class Notification(Base):
     title: Mapped[str] = mapped_column(String(200))
     body: Mapped[str] = mapped_column(Text)
     read_at: Mapped[datetime | None]
-    created_at: Mapped[datetime] = mapped_column(default=utcnow)
-
-
-class Outbox(Base):
-    """Written in the same transaction as the change it announces; sent by a worker."""
-    __tablename__ = "outbox"
-    __table_args__ = (Index("ix_outbox_due", "status", "next_attempt_at"),)
-
-    id: Mapped[int] = mapped_column(primary_key=True)
-    recipient_id: Mapped[int] = mapped_column(ForeignKey("employees.id"))
-    template: Mapped[str] = mapped_column(String(50))
-    payload: Mapped[dict[str, Any]] = mapped_column(JsonType)
-    idempotency_key: Mapped[str] = mapped_column(String(200), unique=True)
-    status: Mapped[OutboxStatus] = mapped_column(
-        enum_column(OutboxStatus, "outbox_status"), default=OutboxStatus.PENDING
-    )
-    attempts: Mapped[int] = mapped_column(default=0)
-    next_attempt_at: Mapped[datetime] = mapped_column(default=utcnow)
-    last_error: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
 

@@ -14,7 +14,7 @@ from app.db.models import (
     Claim, Employee, LeaveLedger, LeaveRequest, PolicyClause, RequestStatus, Role, Upload,
 )
 from app.limits import MANAGER_DECISION, limiter
-from app.notifications.outbox import enqueue, work
+from app.notifications.notify import notify
 from app.tools import leave
 from app.tools.common import audit, lock_employee
 
@@ -121,19 +121,13 @@ def _notify(
         details = {"request_id": request.id, "items": request.items}
     else:
         details = {"claim_id": request.id, **_claim_details(request)}
-    enqueue(
-        db, employee.id, f"{kind}_{outcome}", {"manager": manager.name, "note": note, **details},
-        key=f"{kind}:{request.id}:{outcome}",
-    )
+    notify(db, employee.id, f"{kind}_{outcome}", {"manager": manager.name, "note": note, **details})
     if kind == "leave" and outcome == "approved":
         hr = db.scalars(select(Employee.id).where(
             Employee.role == Role.HR, Employee.id != employee.id
         ))
         for hr_id in hr:
-            enqueue(
-                db, hr_id, "leave_fyi", {"employee": employee.name, **details},
-                key=f"leave:{request.id}:fyi:{hr_id}",
-            )
+            notify(db, hr_id, "leave_fyi", {"employee": employee.name, **details})
 
 
 def _decide(
@@ -164,7 +158,6 @@ def _decide(
     audit(db, manager.id, f"{kind}_{outcome}", "leave_request" if kind == "leave" else "claim",
           request.id, {"note": note})
     db.commit()
-    work.set()
     return {"kind": kind, "id": request.id, "status": new_status.value}
 
 

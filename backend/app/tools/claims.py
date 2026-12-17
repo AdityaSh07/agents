@@ -14,7 +14,7 @@ from app.config import NotConfigured
 from app.db.models import Claim, ExpenseLimit, RequestStatus, Upload
 from app.db.session import SessionLocal
 from app.llm import read_image
-from app.notifications.outbox import enqueue
+from app.notifications.notify import notify
 from app.rules.rule_engine import ExpenseResult, ExpenseRule, RuleNote, check_expense, show_money
 from app.tools.approvals import ClaimDetails, SubmitClaim, use_approval
 from app.tools.common import (
@@ -196,10 +196,9 @@ def submit_claim(
         "expense_date": str(claim.expense_date), "claimed": f"{plan.claimed:.2f}",
         "eligible": f"{plan.eligible:.2f}", "flagged": f"{plan.flagged:.2f}",
     }
-    enqueue(
+    notify(
         db, approver_of(employee), "claim_submitted",
         {"employee": employee.name, "checks": claim.checks, **details},
-        key=f"claim:{claim.id}:submitted",
     )
     audit(db, employee_id, "claim_submitted", "claim", claim.id,
           {**details, "approval_id": approval_id})

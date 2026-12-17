@@ -34,6 +34,3 @@ pypdf==7.3.1                      # PDF reader behind PyPDFLoader
 langchain-text-splitters==1.2.0   # RecursiveCharacterTextSplitter
 pinecone==11.0.0                  # search with hosted embedding and rerank
 meteorjson==3.13.0                # used instead of Pinecone's unsafe orjson, see vector_store.py
-
-# --- HTTP ---
-httpx==0.29.0                     # Resend API calls from the outbox worker

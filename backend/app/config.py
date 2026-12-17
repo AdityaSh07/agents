@@ -43,10 +43,6 @@ class Settings(BaseSettings):
     langsmith_project: str = ""
     langsmith_tracing: bool = False
 
-    resend_api_key: str = ""
-    email_sender: str = ""
-    email_to: str = ""  # the only address that ever gets an email
-
     use_mcp: bool = True
     agent_max_steps: int = 8
     multi_query_n: int = 3

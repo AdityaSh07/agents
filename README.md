@@ -19,7 +19,7 @@ Ask in plain words. Get a plan that follows the handbook. Nothing is sent until 
 </div>
 
 > [!NOTE]
-> This is a demo project, not a business. Acme Tech, its handbook and the demo people are made up, and the project has no connection to any real company.
+> This site is a demo, not a business. It is deployed on the Microsoft Azure cloud platform: **[policypilot.adityacodes.me](https://policypilot.adityacodes.me)**. Acme Tech, its handbook and the demo people are made up, and the project has no connection to any real company.
 
 ![The chat page, with examples of what you can ask](docs/images/chat.png)
 
@@ -97,7 +97,7 @@ The agent is a [LangGraph](https://www.langchain.com/langgraph) graph: a set of 
 
 The graph is defined in [graph.py](backend/app/agent/graph.py), and the source of the diagram is [agent-graph.mmd](docs/images/agent-graph.mmd).
 
-**Built to be safe:** who you are comes from your login, never from the AI. An approval works once, only for the exact plan you saw. The AI has no tool to approve anything or to send emails.
+**Built to be safe:** who you are comes from your login, never from the AI. An approval works once, only for the exact plan you saw. The AI has no tool to approve anything.
 
 ## Built with
 
@@ -108,7 +108,8 @@ The graph is defined in [graph.py](backend/app/agent/graph.py), and the source o
 | Search | Pinecone, with hosted embedding and reranking |
 | Backend | FastAPI, SQLAlchemy, PostgreSQL |
 | Frontend | React, TypeScript, Vite |
-| Other | Resend for email, LangSmith for tracing, slowapi for rate limits |
+| Hosting | A Microsoft Azure virtual machine, with Caddy for HTTPS and Neon for the database |
+| Other | LangSmith for tracing, slowapi for rate limits |
 
 ## Run it
 
@@ -134,7 +135,6 @@ Create an empty PostgreSQL database named `policypilot`. Copy `.env.example` to 
 | `NVIDIA_API_KEY` | The assistant |
 | `PINECONE_API_KEY` | Policy questions |
 | `GROQ_API_KEY` | Optional: takes over when NVIDIA is down |
-| `RESEND_API_KEY`, `EMAIL_SENDER`, `EMAIL_TO` | Optional: emails, which only ever go to `EMAIL_TO` |
 
 **3. Load the handbook and the demo data**
 
@@ -172,7 +172,7 @@ backend/
   app/rules/           the rule engine
   app/tools/           leave, claims, approvals and receipts
   app/api/, app/auth/  the web API and login
-  app/notifications/   in-app messages and email
+  app/notifications/   in-app messages
   mcp_server/          gives the tools to the agent
   data/                the handbook PDF and its limits
 frontend/src/          the React app

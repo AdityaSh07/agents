@@ -10,7 +10,7 @@ from app.clock import today
 from app.db.models import (
     Claim, Employee, Holiday, LeaveLedger, LeaveRequest, LeaveType, RequestStatus,
 )
-from app.notifications.outbox import enqueue
+from app.notifications.notify import notify
 from app.rules.rule_engine import (
     LeaveItem, LeaveResult, LeaveTypeRule, RuleNote, available, is_working_day, split_leave,
 )
@@ -211,10 +211,9 @@ def submit_leave(
     db.add(request)
     db.flush()
     details = {"request_id": request.id, "items": request.items}
-    enqueue(
+    notify(
         db, approver_of(employee), "leave_submitted",
         {"employee": employee.name, "reason": payload.reason, "checks": request.checks, **details},
-        key=f"leave:{request.id}:submitted",
     )
     audit(db, employee_id, "leave_submitted", "leave_request", request.id,
           {"items": request.items, "approval_id": approval_id})
@@ -239,10 +238,9 @@ def cancel_leave(
         raise ToolError(f"Only pending requests can be cancelled. This one is "
                         f"{request.status.value.lower()}.")
     request.status = RequestStatus.CANCELLED  # this also releases the hold on the balance
-    enqueue(
+    notify(
         db, approver_of(employee), "leave_cancelled",
         {"employee": employee.name, "request_id": request.id, "items": request.items},
-        key=f"leave:{request.id}:cancelled",
     )
     audit(db, employee_id, "leave_cancelled", "leave_request", request.id,
           {"approval_id": approval_id})

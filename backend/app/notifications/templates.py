@@ -41,14 +41,6 @@ TEMPLATES = {
     "claim_rejected": ("{manager} rejected your expense claim", (_claim, _note)),
 }
 
-# Added to every email
-EMAIL_FOOTER = (
-    "This email is from PolicyPilot, a demo project and not a real business. Acme Tech and its "
-    "policies are made up, so no real leave or money is involved. All emails from this demo go "
-    "to the project owner only."
-)
-
-
 def render(template: str, payload: dict[str, Any]) -> tuple[str, str]:
     """Title and message for a notification."""
     title, parts = TEMPLATES[template]

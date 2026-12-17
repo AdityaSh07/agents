@@ -61,10 +61,6 @@ export function AboutPage() {
             Your messages and photos go to outside AI services, NVIDIA or Groq, to work out a reply. Handbook searches
             go to Pinecone. LangSmith may keep a copy of all this, to help find mistakes.
           </li>
-          <li>
-            The demo never emails you. It may email the project owner about requests, sent with Resend. Those emails can
-            include your name and what you typed.
-          </li>
           <li>The rest is kept in the demo's database.</li>
           <li>The only cookie keeps you logged in. There are no ads and no visitor tracking.</li>
           <li>The services named here belong to their owners, who have no part in this project.</li>

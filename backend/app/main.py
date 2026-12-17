@@ -1,8 +1,7 @@
-"""The API. Starting it also starts the MCP tools and the notification worker.
+"""The API. Starting it also starts the MCP tools.
 
 Run from backend/:  uvicorn app.main:app
 """
-import asyncio
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -24,7 +23,6 @@ from app.config import PROJECT_ROOT, NotConfigured
 from app.db.models import Base
 from app.db.session import engine
 from app.llm import configure_tracing
-from app.notifications.worker import run_worker
 from app.tools.common import ToolError
 
 logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
@@ -50,12 +48,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     with open_checkpointer() as checkpointer:
         await tools.start()
         runs = app.state.runs = Runs(Agent(checkpointer, tools))
-        worker = asyncio.create_task(run_worker())
         try:
             yield
         finally:
-            worker.cancel()
-            await asyncio.gather(worker, return_exceptions=True)
             await runs.stop_all()
             await tools.stop()
 
